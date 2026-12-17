@@ -7,9 +7,23 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
       },
       colors: {
+        accent: {
+          DEFAULT: '#D8FF00',
+          dim: '#D8FF0033',
+          glow: '#D8FF0066',
+        },
+        bg: {
+          primary: '#FFFFFF',
+          section: '#FAFAFA',
+          secondary: '#151515',
+        },
+        border: {
+          primary: '#242424',
+          light: '#E8E8E8',
+        },
         brand: {
           50:  '#eff6ff',
           100: '#dbeafe',
@@ -28,6 +42,8 @@ export default {
         'slide-up': 'slideUp 0.4s ease-out',
         'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'spin-slow': 'spin 1.2s linear infinite',
+        'fade-in-up': 'fade-in-up 0.6s ease-out forwards',
+        'glow-pulse': 'glow-pulse 3s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -38,8 +54,17 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(16px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'fade-in-up': {
+          from: { opacity: '0', transform: 'translateY(40px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: '0 0 15px var(--color-accent-dim)' },
+          '50%': { boxShadow: '0 0 30px var(--color-accent-glow)' },
+        },
       },
     },
   },
   plugins: [],
+
 }

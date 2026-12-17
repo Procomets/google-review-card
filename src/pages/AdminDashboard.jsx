@@ -5,6 +5,8 @@ import ReviewLinkGenerator from '../ReviewLinkGenerator.jsx';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import UserModule from './UserModule.jsx';
+import { collection, getDocs, addDoc, updateDoc, setDoc, doc, query, where, orderBy, serverTimestamp } from 'firebase/firestore';
+import { db } from '../firebase';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -22,9 +24,9 @@ export default function AdminDashboard() {
   }
 
   const navItems = [
-    { path: '/admin/review-links', icon: LinkIcon, label: 'Link Generator' },
-    { path: '/admin/feedback', icon: MessageSquare, label: 'Private Feedback' },
-    { path: '/admin/users', icon: Users, label: 'Users' },
+    { path: '/reviewcard/admin/review-links', icon: LinkIcon, label: 'Link Generator' },
+    { path: '/reviewcard/admin/feedback', icon: MessageSquare, label: 'Private Feedback' },
+    { path: '/reviewcard/admin/users', icon: Users, label: 'Users' },
   ];
 
   return (
@@ -118,16 +120,33 @@ function FeedbackManager() {
 
   const fetchPages = async () => {
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const res = await fetch(`${API_BASE_URL}/admin/feedback`, {
-        headers: { Authorization: `Bearer ${token}` }
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      const q = query(
+        collection(db, 'feedbackPages')
+      );
+      
+      const querySnapshot = await getDocs(q);
+      const fetchedPages = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      
+      // Sort in memory (descending by createdAt)
+      fetchedPages.sort((a, b) => {
+        const getTime = (val) => {
+          if (!val) return 0;
+          if (typeof val.toMillis === 'function') return val.toMillis();
+          if (val.seconds) return val.seconds * 1000;
+          return new Date(val).getTime() || 0;
+        };
+        return getTime(b.createdAt) - getTime(a.createdAt);
       });
-      const data = await res.json();
-      if (data.success) {
-        setPages(data.pages);
-      }
+      
+      setPages(fetchedPages);
     } catch (err) {
-      console.error(err);
+      console.error('Failed to fetch pages from Firebase:', err);
     } finally {
       setLoading(false);
     }
@@ -194,7 +213,11 @@ function FeedbackManager() {
               </thead>
               <tbody>
                 {pages.map(page => {
-                  const url = `${window.location.origin}/f/${page.slug}`;
+                  let origin = window.location.origin;
+                  if (origin.includes('procomets.com') && !origin.includes('www.procomets.com')) {
+                    origin = origin.replace('procomets.com', 'www.procomets.com');
+                  }
+                  const url = `${origin}/reviewcard/f/${page.slug}`;
                   return (
                     <tr key={page.id} className="hover:bg-[#3a3a3a] transition-colors">
                       <td className="px-4 py-3 min-w-[150px] border border-[#3a3a3a]">
@@ -205,7 +228,7 @@ function FeedbackManager() {
                       </td>
                       <td className="px-4 py-3 border border-[#3a3a3a] whitespace-nowrap">
                         <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-brand-400 bg-brand-900/30 hover:bg-brand-900/50 px-2 py-1 rounded transition-colors inline-block" title="Open Page">
-                          /f/{page.slug}
+                          /reviewcard/f/{page.slug}
                         </a>
                       </td>
                       <td className="px-4 py-3 max-w-[200px] border border-[#3a3a3a] truncate">
@@ -236,18 +259,18 @@ function FeedbackManager() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-center border border-[#3a3a3a]">
-                        <div className="flex items-center justify-center gap-1">
-                          <button onClick={() => setEditingPage(page)} className="p-2 text-gray-400 hover:text-brand-400 hover:bg-brand-900/20 rounded-lg transition-colors" title="Edit Page">
-                            <Edit2 size={18} />
+                        <div className="flex items-center justify-center gap-2">
+                          <button onClick={() => setEditingPage(page)} className="px-3 py-1.5 text-xs font-semibold bg-[#4a4a4a] hover:bg-brand-600 text-white rounded-lg transition-colors">
+                            Edit
                           </button>
-                          <button onClick={() => copyToClipboard(url)} className="p-2 text-gray-400 hover:text-brand-400 hover:bg-brand-900/20 rounded-lg transition-colors" title="Copy Link">
-                            <Copy size={18} />
+                          <button onClick={() => copyToClipboard(url)} className="px-3 py-1.5 text-xs font-semibold bg-[#4a4a4a] hover:bg-brand-600 text-white rounded-lg transition-colors">
+                            Copy
                           </button>
-                          <a href={url} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-400 hover:text-brand-400 hover:bg-brand-900/20 rounded-lg transition-colors" title="Open Page">
-                            <ExternalLink size={18} />
+                          <a href={url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 text-xs font-semibold bg-[#4a4a4a] hover:bg-brand-600 text-white rounded-lg transition-colors inline-block">
+                            View
                           </a>
-                          <button onClick={() => setQrModalUrl(url)} className="p-2 text-gray-400 hover:text-brand-400 hover:bg-brand-900/20 rounded-lg transition-colors" title="QR Code">
-                            <QrCode size={18} />
+                          <button onClick={() => setQrModalUrl(url)} className="px-3 py-1.5 text-xs font-semibold bg-[#4a4a4a] hover:bg-brand-600 text-white rounded-lg transition-colors">
+                            QR
                           </button>
                         </div>
                       </td>
@@ -323,7 +346,7 @@ function CreateFeedbackPage({ onBack, initialData }) {
     description: initialData?.description || 'Please take a moment to share your experience with us.',
     googleReviewLink: initialData?.googleReviewLink || '',
     reviewCTAThreshold: initialData?.reviewCTAThreshold || 4,
-    isActive: initialData !== undefined ? initialData.isActive : true
+    isActive: initialData?.isActive ?? true
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -334,27 +357,32 @@ function CreateFeedbackPage({ onBack, initialData }) {
     setError('');
     
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const url = isEditing 
-        ? `${API_BASE_URL}/admin/feedback/${initialData.slug || initialData.id}`
-        : `${API_BASE_URL}/admin/feedback`;
-        
-      const res = await fetch(url, {
-        method: isEditing ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(formData)
-      });
-      const data = await res.json();
-      if (data.success) {
-        onBack();
+      const user = auth.currentUser;
+      if (!user) throw new Error('Not authenticated');
+
+      const pageData = {
+        ...formData,
+        userId: user.uid,
+        updatedAt: serverTimestamp()
+      };
+      
+      if (isEditing) {
+        const docRef = doc(db, 'feedbackPages', initialData.id);
+        await updateDoc(docRef, pageData);
       } else {
-        setError(data.error || 'Failed to create page');
+        // Generate a clean slug based on company name
+        const rawSlug = formData.companyName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const slug = (rawSlug || 'page') + '-' + Math.random().toString(36).substring(2, 6);
+        pageData.slug = slug;
+        pageData.createdAt = serverTimestamp();
+        
+        await setDoc(doc(db, 'feedbackPages', slug), pageData);
       }
+      
+      onBack();
     } catch (err) {
-      setError('Network error');
+      console.error('Save error:', err);
+      setError('Failed to save to Firebase: ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -412,9 +440,9 @@ function CreateFeedbackPage({ onBack, initialData }) {
               </div>
               
               <div className="flex items-center h-full pt-6">
-                <label className="flex items-center cursor-pointer">
+                <label className="flex items-center cursor-pointer relative">
                   <input type="checkbox" name="isActive" checked={formData.isActive} onChange={handleChange} className="sr-only peer" />
-                  <div className="w-11 h-6 bg-[#3a3a3a] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-500/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                  <div className="relative w-11 h-6 bg-[#3a3a3a] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-500/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
                   <span className="ml-3 text-sm font-medium text-gray-300">Active Page</span>
                 </label>
               </div>

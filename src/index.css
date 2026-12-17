@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,12 +13,25 @@
   }
 
   body {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #0f172a;
-    color: #f8fafc;
+    background-color: #ffffff;
+    color: #111111;
     min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: #111111;
+  }
+  
+  p {
+    line-height: 1.6;
+    font-weight: 500;
+    color: #6B7280;
   }
 }
 
@@ -108,3 +122,237 @@
 ::-webkit-scrollbar-track { background: #1f1f1f; }
 ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+/* Procomets Styles */
+
+
+
+
+/* ─── Brand Design Tokens (Light Theme) ─── */
+:root {
+  --color-accent: #D8FF00;
+  --color-accent-dim: #D8FF0033;
+  --color-accent-glow: #D8FF0066;
+  --color-bg-primary: #FFFFFF;
+  --color-bg-section: #FAFAFA;
+  --color-bg-secondary: #151515;
+  --color-border-primary: #242424;
+  --color-border-light: #E8E8E8;
+  --color-text-primary: #111111;
+  --color-text-secondary: #666666;
+  --color-text-white: #FFFFFF;
+
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+
+  --animate-fade-in-up: fade-in-up 0.6s ease-out forwards;
+  --animate-glow-pulse: glow-pulse 3s ease-in-out infinite;
+}
+
+/* ─── Keyframes ─── */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 15px var(--color-accent-dim); }
+  50% { box-shadow: 0 0 30px var(--color-accent-glow); }
+}
+
+@keyframes shiny-metal {
+  0% { background-position: 100% 50%; }
+  100% { background-position: -100% 50%; }
+}
+
+@keyframes carousel {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.group:hover .marquee-strip {
+  animation-play-state: paused;
+}
+
+/* ─── Global Layout Container System ─── */
+.site-container {
+  width: 100%;
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem; /* 24px - Mobile */
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .site-container {
+    padding-left: 3rem; /* 48px - Tablet */
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-left: 4rem; /* 64px - Desktop */
+    padding-right: 4rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-container {
+    padding-left: 5rem; /* 80px - Large Screens */
+    padding-right: 5rem;
+  }
+}
+
+/* ─── Base ─── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ─── Selection ─── */
+::selection {
+  background: var(--color-accent);
+  color: #000;
+}
+
+.reviewcard-page ::selection {
+  background: #bae6fd;
+  color: #0f172a;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-section);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+/* ─── Nav Link Underline Animation ─── */
+.nav-link {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 1.5px;
+  background: var(--color-accent);
+  transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.nav-link:hover {
+  color: var(--color-text-primary);
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+/* ─── Card Glow on Hover ─── */
+.card-glow {
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform, box-shadow;
+}
+
+.card-glow:hover {
+  box-shadow:
+    0 25px 50px rgba(0, 0, 0, 0.25),
+    0 0 30px rgba(216, 255, 0, 0.12);
+}
+
+/* ─── Button Glow ─── */
+.btn-glow:hover {
+  box-shadow:
+    0 0 25px rgba(216, 255, 0, 0.25),
+    0 0 50px rgba(216, 255, 0, 0.1);
+}
+
+/* ─── Badge Pulse ─── */
+.badge-dot {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+/* ─── Mobile Carousel ─── */
+.cards-carousel {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cards-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Radial Gradient Background (Light, very subtle) ─── */
+.hero-gradient {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(216, 255, 0, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(216, 255, 0, 0.02) 0%, transparent 40%),
+    var(--color-bg-section);
+}
+
+/* ─── Subtle Grid Background ─── */
+.subtle-grid {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ─── Hero Section Top Padding ─── */
+@layer utilities {
+  .hero-top-padding {
+    padding-top: 140px !important;
+  }
+  @media (min-width: 640px) {
+    .hero-top-padding {
+      padding-top: 170px !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-top-padding {
+      padding-top: 200px !important;
+    }
+  }
+}
+
+
+
+

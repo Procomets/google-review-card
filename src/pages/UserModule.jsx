@@ -10,12 +10,24 @@ export default function UserModule() {
   useEffect(() => {
     async function fetchUsers() {
       try {
-        const q = query(collection(db, 'users'), orderBy('createdAt', 'desc'));
+        const q = query(collection(db, 'users'));
         const querySnapshot = await getDocs(q);
         const usersList = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
+        
+        // Sort in memory (descending by createdAt)
+        usersList.sort((a, b) => {
+          const getTime = (val) => {
+            if (!val) return 0;
+            if (typeof val.toMillis === 'function') return val.toMillis();
+            if (val.seconds) return val.seconds * 1000;
+            return new Date(val).getTime() || 0;
+          };
+          return getTime(b.createdAt) - getTime(a.createdAt);
+        });
+
         setUsers(usersList);
       } catch (error) {
         console.error("Error fetching users:", error);
@@ -63,7 +75,18 @@ export default function UserModule() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm text-gray-400">
-                        {user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString() : 'Unknown'}
+                        {(() => {
+                          if (!user.createdAt) return 'Unknown';
+                          let date;
+                          if (typeof user.createdAt.toMillis === 'function') {
+                            date = new Date(user.createdAt.toMillis());
+                          } else if (user.createdAt.seconds) {
+                            date = new Date(user.createdAt.seconds * 1000);
+                          } else {
+                            date = new Date(user.createdAt);
+                          }
+                          return date.toLocaleDateString();
+                        })()}
                       </div>
                     </td>
                     <td className="px-6 py-4">

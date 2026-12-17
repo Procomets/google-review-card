@@ -29,7 +29,7 @@ export default function AuthPage() {
       } else {
         await register(email, password, name);
       }
-      navigate('/admin');
+      navigate('/reviewcard/admin');
     } catch (err) {
       setError('Failed to ' + (isLogin ? 'log in' : 'register') + ': ' + err.message);
     } finally {
@@ -42,7 +42,7 @@ export default function AuthPage() {
       setError('');
       setLoading(true);
       await loginWithGoogle();
-      navigate('/admin');
+      navigate('/reviewcard/admin');
     } catch (err) {
       setError('Failed to log in with Google: ' + err.message);
     } finally {

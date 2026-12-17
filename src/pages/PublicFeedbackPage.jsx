@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ArrowLeft, Info, Camera } from 'lucide-react';
+import Spinner from '../components/Spinner.jsx';
 
 const SharpStar = ({ size = 40, className = "" }) => (
   <svg 
@@ -14,9 +15,8 @@ const SharpStar = ({ size = 40, className = "" }) => (
     <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
   </svg>
 );
-import Spinner from '../components/Spinner.jsx';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export default function PublicFeedbackPage() {
   const { slug } = useParams();
@@ -32,17 +32,18 @@ export default function PublicFeedbackPage() {
   useEffect(() => {
     async function fetchPage() {
       try {
-        const res = await fetch(`${API_BASE_URL}/feedback/${slug}`);
-        const data = await res.json();
+        const response = await fetch(`${API_BASE_URL}/feedback/${slug}`);
+        const data = await response.json();
         
-        if (data.success) {
+        if (response.ok && data.success) {
           setPageData(data.feedbackPage);
           setStatus('idle');
         } else {
-          setErrorMsg(data.error || 'Feedback page not found');
+          setErrorMsg(data.error || 'Feedback page not found.');
           setStatus('error');
         }
       } catch (err) {
+        console.error("Error fetching feedback page:", err);
         setErrorMsg('Network error. Please try again.');
         setStatus('error');
       }
@@ -52,25 +53,30 @@ export default function PublicFeedbackPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (rating === 0) return;
+    if (rating === 0 || !pageData) return;
     
     setStatus('submitting');
     try {
-      const res = await fetch(`${API_BASE_URL}/feedback/${slug}/submit`, {
+      const response = await fetch(`${API_BASE_URL}/feedback/${slug}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rating, message })
       });
-      const data = await res.json();
+      const data = await response.json();
       
-      if (data.success) {
-        setSubmitResult(data);
+      if (response.ok && data.success) {
+        setSubmitResult({
+          success: true,
+          showGoogleReviewCTA: data.showGoogleReviewCTA,
+          googleReviewLink: data.googleReviewLink
+        });
         setStatus('success');
       } else {
-        setErrorMsg(data.error || 'Failed to submit feedback');
+        setErrorMsg(data.error || 'Network error while submitting.');
         setStatus('error');
       }
     } catch (err) {
+      console.error("Error submitting feedback:", err);
       setErrorMsg('Network error while submitting.');
       setStatus('error');
     }

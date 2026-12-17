@@ -10,6 +10,8 @@ build/
 # Environment secrets — NEVER commit these
 .env
 backend/.env
+.dev.vars
+backend/.dev.vars
 
 # OS and editor
 .DS_Store
