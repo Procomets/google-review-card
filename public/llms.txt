@@ -1,0 +1,21 @@
+# Procomets Solutions
+
+> Procomets Solutions is a digital solution providing company specializing in custom ERP development, web and mobile app development, AI automation, and digital marketing.
+
+## Core Services
+- **Custom ERP Development**: Tailored inventory, finance, manufacturing, and operations software built around your exact workflows.
+- **Web & Mobile App Development**: High-speed React, Next.js, Flutter, and React Native applications.
+- **AI Automation & Analytics**: Custom AI agents, workflow automation, and Power BI / SQL KPI dashboards.
+- **Digital Marketing & Visibility**: SEO, AEO, GEO, Google Business Profile optimization, and NFC Google Review Cards.
+
+## Featured Projects
+- **Perla ERP** (India): Enterprise ERP system and web platform.
+- **Sri Jothi Moulding Works** (India): Custom manufacturing operations ERP.
+- **Zion Metal Works** (India): Business analytics and inventory ERP.
+- **Procomets Review Card** (India): NFC smart tap & SaaS review management platform.
+
+## Key Links
+- Home: https://www.procomets.com/
+- About Us: https://www.procomets.com/about
+- Review Card Platform: https://www.procomets.com/reviewcard
+- Instagram: https://www.instagram.com/procomets

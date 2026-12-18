@@ -229,6 +229,11 @@ export default {
     const url = new URL(request.url);
     const pathname = url.pathname;
 
+    // Canonical 301 redirect: apex domain -> www.procomets.com
+    if (url.hostname === 'procomets.com') {
+      return Response.redirect(`https://www.procomets.com${url.pathname}${url.search}`, 301);
+    }
+
     // ─────────────────────────────────────────────────────────────────────────────
     //  CORS Handling
     // ─────────────────────────────────────────────────────────────────────────────
