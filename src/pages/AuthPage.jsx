@@ -3,35 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
-  const { login, register, loginWithGoogle } = useAuth();
+
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    
-    if (!isLogin && password !== confirmPassword) {
-      return setError('Passwords do not match');
-    }
 
     try {
       setLoading(true);
-      if (isLogin) {
-        await login(email, password);
-      } else {
-        await register(email, password, name);
-      }
+      await login(email, password);
       navigate('/reviewcard/admin');
     } catch (err) {
-      setError('Failed to ' + (isLogin ? 'log in' : 'register') + ': ' + err.message);
+      setError('Failed to log in: ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -54,10 +43,10 @@ export default function AuthPage() {
     <div className="min-h-screen bg-[#1f1f1f] flex items-center justify-center p-4">
       <div className="bg-[#2a2a2a] rounded-2xl shadow-xl max-w-md w-full border border-[#3a3a3a] p-8">
         <h2 className="text-3xl font-bold text-white text-center mb-2">
-          {isLogin ? 'Welcome Back' : 'Create Account'}
+          Welcome Back
         </h2>
         <p className="text-gray-400 text-center mb-8">
-          {isLogin ? 'Sign in to access your dashboard' : 'Sign up to get started'}
+          Sign in to access your dashboard
         </p>
 
         {error && (
@@ -67,20 +56,6 @@ export default function AuthPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Full Name</label>
-              <input
-                type="text"
-                required
-                className="w-full px-4 py-3 rounded-xl border border-[#3a3a3a] bg-[#1f1f1f] focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-white placeholder-gray-500"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-          )}
-
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Email Address</label>
             <input
@@ -105,26 +80,12 @@ export default function AuthPage() {
             />
           </div>
 
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Confirm Password</label>
-              <input
-                type="password"
-                required
-                className="w-full px-4 py-3 rounded-xl border border-[#3a3a3a] bg-[#1f1f1f] focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-white placeholder-gray-500"
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors disabled:opacity-50"
           >
-            {loading ? 'Please wait...' : (isLogin ? 'Sign In' : 'Sign Up')}
+            {loading ? 'Please wait...' : 'Sign In'}
           </button>
         </form>
 
@@ -159,16 +120,6 @@ export default function AuthPage() {
           </svg>
           Continue with Google
         </button>
-
-        <p className="mt-8 text-center text-sm text-gray-400">
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <button
-            onClick={() => { setIsLogin(!isLogin); setError(''); }}
-            className="text-blue-500 font-semibold hover:underline"
-          >
-            {isLogin ? 'Sign up' : 'Log in'}
-          </button>
-        </p>
       </div>
     </div>
   );
